@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hearthline — A House-Hunting Compass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- Persistent header -->
+<header class="masthead">
+  <div class="mast-left">
+    <span class="mark">◐</span>
+    <span class="wordmark">Hearthline</span>
+  </div>
+  <div class="mast-center">A house-hunting compass</div>
+  <div class="mast-right">
+    <span id="step-indicator">00 / 07</span>
+  </div>
+</header>
+
+<!-- Progress rail -->
+<div class="rail">
+  <div class="rail-fill" id="rail-fill"></div>
+</div>
+
+<main id="app">
+
+<!-- ============== 00 · WELCOME ============== -->
+<section class="screen active" data-screen="welcome">
+  <div class="welcome-wrap">
+    <div class="welcome-grid">
+      <div class="welcome-text">
+        <div class="kicker">Issue Nº 01 · St. Louis Edition</div>
+        <h1 class="display">
+          Find the house<br/>
+          that <em>fits</em><br/>
+          the life you<br/>
+          actually live.
+        </h1>
+        <p class="lede">
+          Most listing sites sort by square footage and price. Hearthline starts with you — what you rank, what you refuse to compromise on, the rooms that make you stop scrolling — and then grades every house on the market against that picture.
+        </p>
+        <button class="btn-primary" data-go="rank">Begin the survey →</button>
+        <div class="meta-row">
+          <span>~6 minutes</span>
+          <span>·</span>
+          <span>7 short steps</span>
+          <span>·</span>
+          <span>Mock listings (demo)</span>
+        </div>
+      </div>
+      <aside class="welcome-aside">
+        <div class="aside-card">
+          <div class="aside-num">01</div>
+          <div class="aside-label">Rank what matters</div>
+        </div>
+        <div class="aside-card">
+          <div class="aside-num">02</div>
+          <div class="aside-label">Mark non-negotiables</div>
+        </div>
+        <div class="aside-card">
+          <div class="aside-num">03</div>
+          <div class="aside-label">React to styles</div>
+        </div>
+        <div class="aside-card">
+          <div class="aside-num">04</div>
+          <div class="aside-label">Set your budget</div>
+        </div>
+        <div class="aside-card">
+          <div class="aside-num">05</div>
+          <div class="aside-label">Draw your map</div>
+        </div>
+        <div class="aside-card highlight">
+          <div class="aside-num">06</div>
+          <div class="aside-label">Get your top 25</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============== 01 · RANK ============== -->
+<section class="screen" data-screen="rank">
+  <div class="step-head">
+    <div class="step-num">01</div>
+    <h2 class="step-title">Rank what you want most.</h2>
+    <p class="step-sub">Drag to reorder. The top of the list is the thing you'd give up everything else for. The bottom is the nice-to-have.</p>
+  </div>
+  <ul class="rank-list" id="rank-list"></ul>
+  <div class="step-nav">
+    <button class="btn-secondary" data-go="welcome">← Back</button>
+    <button class="btn-primary" data-go="nonneg">Continue →</button>
+  </div>
+</section>
+
+<!-- ============== 02 · NON-NEGOTIABLES ============== -->
+<section class="screen" data-screen="nonneg">
+  <div class="step-head">
+    <div class="step-num">02</div>
+    <h2 class="step-title">Now — what's <em>non-negotiable</em>?</h2>
+    <p class="step-sub">Check anything you absolutely will not budge on. These act as filters, not preferences. Be honest; the more you check, the smaller your pool.</p>
+  </div>
+  <div class="check-grid" id="check-grid"></div>
+  <div class="step-nav">
+    <button class="btn-secondary" data-go="rank">← Back</button>
+    <button class="btn-primary" data-go="style">Continue →</button>
+  </div>
+</section>
+
+<!-- ============== 03 · STYLE ============== -->
+<section class="screen" data-screen="style">
+  <div class="step-head">
+    <div class="step-num">03</div>
+    <h2 class="step-title">React to these rooms.</h2>
+    <p class="step-sub">Tap the ones that pull you in. Skip the ones that don't. We'll learn your style from the pattern, not from any single pick.</p>
+  </div>
+  <div class="style-counter">
+    <span id="style-count">0</span> selected · <span id="style-total">0</span> total
+  </div>
+  <div class="style-grid" id="style-grid"></div>
+  <div class="step-nav">
+    <button class="btn-secondary" data-go="nonneg">← Back</button>
+    <button class="btn-primary" data-go="budget">Continue →</button>
+  </div>
+</section>
+
+<!-- ============== 04 · BUDGET ============== -->
+<section class="screen" data-screen="budget">
+  <div class="step-head">
+    <div class="step-num">04</div>
+    <h2 class="step-title">What can the math handle?</h2>
+    <p class="step-sub">A rough affordability sketch. Not a pre-approval — a sanity check. Adjust the sliders.</p>
+  </div>
+  <div class="budget-wrap">
+    <div class="budget-controls">
+      <div class="slider-row">
+        <label>Down payment</label>
+        <div class="slider-value" id="dp-value">$40,000</div>
+        <input type="range" id="dp" min="5000" max="200000" step="1000" value="40000">
+        <div class="slider-bounds"><span>$5K</span><span>$200K</span></div>
+      </div>
+      <div class="slider-row">
+        <label>Annual household income</label>
+        <div class="slider-value" id="inc-value">$110,000</div>
+        <input type="range" id="inc" min="40000" max="400000" step="5000" value="110000">
+        <div class="slider-bounds"><span>$40K</span><span>$400K</span></div>
+      </div>
+      <div class="slider-row">
+        <label>Monthly debt payments (cars, loans)</label>
+        <div class="slider-value" id="debt-value">$600</div>
+        <input type="range" id="debt" min="0" max="3000" step="50" value="600">
+        <div class="slider-bounds"><span>$0</span><span>$3K</span></div>
+      </div>
+      <div class="slider-row">
+        <label>Mortgage rate (assumed)</label>
+        <div class="slider-value" id="rate-value">6.75%</div>
+        <input type="range" id="rate" min="4" max="9" step="0.125" value="6.75">
+        <div class="slider-bounds"><span>4%</span><span>9%</span></div>
+      </div>
+    </div>
+    <div class="budget-readout">
+      <div class="readout-card">
+        <div class="readout-kicker">Comfortable range</div>
+        <div class="readout-num" id="comf-range">$320K – $380K</div>
+        <div class="readout-foot">28% DTI front-end</div>
+      </div>
+      <div class="readout-card stretch">
+        <div class="readout-kicker">Stretch ceiling</div>
+        <div class="readout-num" id="max-range">$430K</div>
+        <div class="readout-foot">36% back-end DTI · uses entire down payment</div>
+      </div>
+      <div class="readout-detail">
+        <div><span>Loan amount at ceiling</span><strong id="loan-amt">$390K</strong></div>
+        <div><span>Estimated P&amp;I / mo</span><strong id="pi-mo">$2,530</strong></div>
+        <div><span>Est. taxes &amp; insurance / mo</span><strong id="ti-mo">$520</strong></div>
+        <div><span>Total housing payment</span><strong id="total-mo">$3,050</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="step-nav">
+    <button class="btn-secondary" data-go="style">← Back</button>
+    <button class="btn-primary" data-go="map">Continue →</button>
+  </div>
+</section>
+
+<!-- ============== 05 · MAP ============== -->
+<section class="screen" data-screen="map">
+  <div class="step-head">
+    <div class="step-num">05</div>
+    <h2 class="step-title">Draw where you want to live.</h2>
+    <p class="step-sub">Use the tools on the left edge of the map — rectangle, circle, or freehand polygon. You can draw multiple shapes; we'll search inside any of them.</p>
+  </div>
+  <div class="map-wrap">
+    <div id="map"></div>
+    <div class="map-overlay">
+      <div class="overlay-row">
+        <span class="overlay-label">Shapes drawn</span>
+        <span class="overlay-val" id="shape-count">0</span>
+      </div>
+      <div class="overlay-row">
+        <span class="overlay-label">Approx. area</span>
+        <span class="overlay-val" id="area-val">— sq mi</span>
+      </div>
+      <button class="overlay-clear" id="clear-shapes">Clear all shapes</button>
+    </div>
+  </div>
+  <div class="step-nav">
+    <button class="btn-secondary" data-go="budget">← Back</button>
+    <button class="btn-primary" data-go="results">See my matches →</button>
+  </div>
+</section>
+
+<!-- ============== 06 · RESULTS ============== -->
+<section class="screen" data-screen="results">
+  <div class="results-head">
+    <div class="results-kicker">Your top matches · St. Louis</div>
+    <h2 class="results-title">Twenty-five houses, graded against you.</h2>
+    <div class="style-verdict" id="style-verdict"></div>
+  </div>
+
+  <div class="results-summary" id="results-summary"></div>
+
+  <div class="results-list" id="results-list"></div>
+
+  <div class="step-nav">
+    <button class="btn-secondary" data-go="welcome">← Start over</button>
+    <button class="btn-primary" id="export-btn">Export results (.json)</button>
+  </div>
+
+  <footer class="foot">
+    <div>Hearthline · Demo build · Mock listings · No live MLS data</div>
+    <div>Built for personal use — not a substitute for a buyer's agent.</div>
+  </footer>
+</section>
+
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
